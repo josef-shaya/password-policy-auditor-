@@ -48,5 +48,4 @@ def test_password_policy_fails():
     results = validate_policy(settings, baseline)
 
     assert len(results) == 6
-    assert sum(r["status"] == "FAIL" for r in results) == 5$env:PYTHONPATH = "$PWD\src"
-python -m password_auditor.main
+    assert sum(r["status"] == "FAIL" for r in results) == 5
