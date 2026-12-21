@@ -1,2 +1,134 @@
-# password-policy-auditor-
-Ett python baserat verktyg för att granska windows lösenord och säkerhetspolicy
+# Password Policy Auditor
+
+## Syfte
+
+Password Policy Auditor är ett Python-program som granskar den lokala lösenordspolicyn i Windows.
+
+Programmet jämför datorns aktuella säkerhetsinställningar med en konfigurerbar säkerhetsbaseline och visar vilka inställningar som uppfyller kraven (PASS) och vilka som inte gör det (FAIL).
+
+Programmet är endast avsett för läsning och rapportering. Det ändrar inte Windows-inställningar och samlar inte in några lösenord.
+
+## Funktioner
+
+- Läser lokal Windows säkerhetspolicy med `secedit`.
+- Kontrollerar sex lösenordspolicyinställningar.
+- Jämför inställningarna med `config/baseline.json`.
+- Visar en rapport med PASS och FAIL.
+- Kontrollerar Windows-miljö och administratörsbehörighet.
+- Hanterar felaktig konfiguration med tydliga felmeddelanden.
+- Stödjer `--help` och `--version`.
+
+## Systemkrav
+
+- Windows 10 eller Windows 11.
+- Python 3.12 eller senare.
+- Administratörsbehörighet för att läsa den lokala säkerhetspolicyn.
+- Git för att klona projektet.
+
+## Installation
+
+Klona repository:
+
+```powershell
+git clone https://github.com/josef-shaya/password-policy-auditor.git
+cd password-policy-auditor
+```
+
+Installera beroenden:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+## Användning
+
+Öppna PowerShell eller VS Code som administratör.
+
+Sätt projektets källkod på Python-sökvägen:
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+```
+
+Starta granskningen:
+
+```powershell
+python -m password_auditor.main
+```
+
+Visa hjälp:
+
+```powershell
+python -m password_auditor.main --help
+```
+
+Visa version:
+
+```powershell
+python -m password_auditor.main --version
+```
+
+## Säkerhetsbaseline
+
+Inställningarna finns i `config/baseline.json` och kan anpassas efter organisationens säkerhetskrav.
+
+Följande områden kontrolleras:
+
+1. Minsta lösenordslängd.
+2. Lösenordskomplexitet.
+3. Lösenordshistorik.
+4. Maximal lösenordsålder.
+5. Gräns för misslyckade inloggningsförsök.
+6. Varaktighet för kontolåsning.
+
+## Projektstruktur
+
+```text
+password-policy-auditor/
+├── config/
+│   └── baseline.json
+├── docs/
+│   └── flowchart.md
+├── src/
+│   └── password_auditor/
+│       ├── main.py
+│       ├── auditor.py
+│       ├── policy_reader.py
+│       ├── reporter.py
+│       └── validator.py
+├── tests/
+│   └── test_auditor.py
+├── AGENTS.md
+├── VISION.md
+├── README.md
+└── requirements.txt
+```
+
+## Tester
+
+Kör automatiserade tester med:
+
+```powershell
+pytest -v
+```
+
+Tester kontrollerar både godkända och underkända lösenordspolicyer.
+
+## Flaggor
+
+| Flagga | Beskrivning |
+|---|---|
+| `--help` | Visar användningsinformation |
+| `--version` | Visar programmets version |
+
+## Flödesschema
+
+Se [docs/flowchart.md](docs/flowchart.md).
+
+## Skärmbild
+
+En skärmbild av programmet under körning läggs till här när den har tagits.
+
+## Begränsningar
+
+Programmet granskar den lokala Windows lösenordspolicyn. Det granskar inte domänbaserade Group Policy-inställningar eller faktiska användarlösenord.
