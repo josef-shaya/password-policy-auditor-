@@ -127,7 +127,7 @@ Se [docs/flowchart.md](docs/flowchart.md).
 
 ## Skärmbild
 
-En skärmbild av programmet under körning läggs till här när den har tagits.
+![Exempel på körning av password policy auditor](docs/password-policy-audit.png)
 
 ## Begränsningar
 
