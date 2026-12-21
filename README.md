@@ -30,8 +30,8 @@ Programmet är endast avsett för läsning och rapportering. Det ändrar inte Wi
 Klona repository:
 
 ```powershell
-git clone https://github.com/josef-shaya/password-policy-auditor.git
-cd password-policy-auditor
+git clone https://github.com/josef-shaya/password-policy-auditor-.git
+cd password-policy-auditor-
 ```
 
 Installera beroenden:
