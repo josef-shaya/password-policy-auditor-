@@ -132,3 +132,14 @@ Se [docs/flowchart.md](docs/flowchart.md).
 ## Begränsningar
 
 Programmet granskar den lokala Windows lösenordspolicyn. Det granskar inte domänbaserade Group Policy-inställningar eller faktiska användarlösenord.
+
+## Exit-koder
+
+| Kod | Betydelse |
+|---|---|
+| 0 | Granskningen klar, alla kontroller PASS |
+| 1 | Granskningen klar, minst en kontroll FAIL |
+| 2 | Felaktig eller saknad konfiguration (baseline) |
+| 3 | Fel miljö (inte Windows) |
+| 4 | Saknar administratörsbehörighet |
+| 5 | Oväntat fel |
