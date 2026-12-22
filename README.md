@@ -93,7 +93,8 @@ password-policy-auditor/
 ├── config/
 │   └── baseline.json
 ├── docs/
-│   └── flowchart.md
+│   ├── flowchart.md
+|   ├── password-policy-audit.png
 ├── src/
 │   └── password_auditor/
 │       ├── main.py
@@ -106,7 +107,9 @@ password-policy-auditor/
 ├── AGENTS.md
 ├── VISION.md
 ├── README.md
+├── pytest.ini
 └── requirements.txt
+
 ```
 
 ## Tester
