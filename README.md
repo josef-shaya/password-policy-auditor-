@@ -67,6 +67,11 @@ Visa version:
 ```powershell
 python -m password_auditor.main --version
 ```
+Granska mot en egen baseline-fil:
+
+```powershell
+python -m password_auditor.main --baseline min-baseline.json
+```
 
 ## Säkerhetsbaseline
 
@@ -120,6 +125,7 @@ Tester kontrollerar både godkända och underkända lösenordspolicyer.
 |---|---|
 | `--help` | Visar användningsinformation |
 | `--version` | Visar programmets version |
+| `--baseline FIL` | Sökväg till en annan baseline-fil (standard: `config/baseline.json`) |
 
 ## Flödesschema
 

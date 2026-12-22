@@ -66,11 +66,17 @@ def main():
         version="Password Policy Auditor 1.0.0"
     )
 
-    parser.parse_args()
+    parser.add_argument(
+        "--baseline",
+        metavar="FIL",
+        help="Sökväg till baseline-fil (standard: config/baseline.json)"
+    )
+
+    args = parser.parse_args()
 
     try:
         check_environment()
-        results = run_audit()
+        results = run_audit(args.baseline)   
         if count_failures(results):
             return EXIT_AUDIT_FAIL
         return EXIT_OK
@@ -84,7 +90,7 @@ def main():
         return EXIT_ENV
 
     except (ValueError, FileNotFoundError, KeyError) as error:
-        print(f"ERROR: Felaktig konfiguration: {error!r}", file=sys.stderr)
+        print(f"ERROR: Felaktig konfiguration: {error}", file=sys.stderr)
         return EXIT_CONFIG
 
     except Exception as error:
