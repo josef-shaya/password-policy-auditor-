@@ -1,3 +1,16 @@
+"""
+validator.py - jämför datorns policy med baseline och avgör PASS eller FAIL.
+
+Det här är programmets "hjärna". Filen gör ingen utskrift och läser inga
+filer. Den får in två dictionaries och ger tillbaka en lista med resultat:
+
+  settings - datorns verkliga policy (från policy_reader.py). Alla värden är text.
+  baseline - kraven (från baseline.json). Värdena är redan tal eller true/false.
+
+Eftersom filen inte rör Windows eller terminalen är den enkel att testa med
+pytest, med påhittade värden.
+"""
+
 
 def validate_policy(settings, baseline):
     """
@@ -5,86 +18,120 @@ def validate_policy(settings, baseline):
     Returnerar en lista med kontrollresultat.
     """
 
-    results = []
+    results = []  # Här samlas ett resultat per kontroll (sex stycken)
 
     def add_result(name, actual, expected, passed):
+        """Hjälpfunktion som lägger till ett resultat i listan.
+
+        Den ligger inuti validate_policy, så den kan använda "results" direkt.
+        Det sparar att skriva samma sex rader sex gånger.
+        """
         results.append({
-            "name": name,
-            "actual": actual,
-            "expected": expected,
+            "name": name,          # Kontrollens namn, visas i rapporten
+            "actual": actual,      # Värdet datorn har
+            "expected": expected,  # Värdet baseline kräver
+            # Ett uttryck på en rad: "PASS" om passed är True, annars "FAIL".
             "status": "PASS" if passed else "FAIL"
         })
 
+    # Alla jämförelser ligger i ett try-block, så att fel (t.ex. en saknad
+    # inställning) fångas längst ner och blir ett tydligt felmeddelande.
     try:
-        # Minsta lösenordslängd
+        # ------------------------------------------------------------
+        # 1. Minsta lösenordslängd
+        # ------------------------------------------------------------
+        # settings[...] är text (t.ex. "12"). int() gör om den till ett tal,
+        # annars går det inte att jämföra storlek.
         actual = int(settings["MinimumPasswordLength"])
         expected = baseline["minimum_password_length"]
         add_result(
             "Minimum password length",
             actual,
             expected,
-            actual >= expected
+            actual >= expected   # Datorn ska kräva minst lika många tecken som baseline
         )
 
-        # Lösenordskomplexitet
+        # ------------------------------------------------------------
+        # 2. Lösenordskomplexitet
+        # ------------------------------------------------------------
+        # Windows lagrar det som 1 (på) eller 0 (av). Baseline har true/false.
         actual = int(settings["PasswordComplexity"])
         expected = baseline["password_complexity"]
         add_result(
             "Password complexity",
             actual,
             expected,
+            # Om baseline kräver true ska Windows ha 1, annars 0.
             actual == (1 if expected else 0)
         )
 
-        # Lösenordshistorik
+        # ------------------------------------------------------------
+        # 3. Lösenordshistorik (hur många gamla lösenord som sparas)
+        # ------------------------------------------------------------
         actual = int(settings["PasswordHistorySize"])
         expected = baseline["password_history"]
         add_result(
             "Password history",
             actual,
             expected,
-            actual >= expected
+            actual >= expected   # Fler sparade lösenord är striktare, så minst baseline
         )
 
-        # Maximal lösenordsålder
+        # ------------------------------------------------------------
+        # 4. Maximal lösenordsålder (dagar innan lösenordet måste bytas)
+        # ------------------------------------------------------------
         actual = int(settings["MaximumPasswordAge"])
         expected = baseline["maximum_password_age"]
         add_result(
             "Maximum password age",
             actual,
             expected,
+            # Här är LÄGRE striktare, så högst baseline. Kravet actual > 0
+            # behövs eftersom Windows använder 0 eller -1 för "löper aldrig ut",
+            # vilket inte ska räknas som godkänt.
             actual > 0 and actual <= expected
         )
 
-        # Kontolåsning efter misslyckade försök
+        # ------------------------------------------------------------
+        # 5. Kontolåsning: antal felaktiga försök innan kontot låses
+        # ------------------------------------------------------------
         actual = int(settings["LockoutBadCount"])
         expected = baseline["lockout_threshold"]
         add_result(
             "Lockout threshold",
             actual,
             expected,
+            # Färre tillåtna försök är striktare, så högst baseline.
+            # 0 betyder "ingen låsning alls" och ska inte räknas som godkänt.
             actual > 0 and actual <= expected
         )
 
-        # Kontolåsningens varaktighet
+        # ------------------------------------------------------------
+        # 6. Kontolåsningens varaktighet (minuter)
+        # ------------------------------------------------------------
         actual = int(settings["LockoutDuration"])
         expected = baseline["lockout_duration"]
         add_result(
             "Lockout duration",
             actual,
             expected,
-            actual >= expected
+            actual >= expected   # Längre låsning är striktare, så minst baseline
         )
 
     except KeyError as error:
+        # En nyckel saknades, antingen i Windows policy eller i baseline.
+        # {error} visar nyckelns namn. Meddelandet nämner bara Windows policy,
+        # så det kan vara missvisande om det är baseline som saknar nyckeln.
         raise ValueError(
             f"Windows policy saknar inställningen: {error}"
         ) from error
 
     except (ValueError, TypeError) as error:
+        # ValueError: int() fick text som inte är ett tal (t.ex. "abc").
+        # TypeError: en jämförelse mellan typer som inte går ihop.
         raise ValueError(
             f"Ogiltigt värde i säkerhetspolicyn: {error}"
         ) from error
 
-    return results
-
+    # Alla fel ovan blir ett ValueError, som main.py fångar och ger exit 2.
+    return results  # Listan går vidare till reporter.py och count_failures()
