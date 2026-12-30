@@ -11,6 +11,56 @@ Eftersom filen inte rör Windows eller terminalen är den enkel att testa med
 pytest, med påhittade värden.
 """
 
+BASELINE_RANGES = {
+    "minimum_password_length": (1, 128),
+    "password_history": (0, 24),
+    "maximum_password_age": (1, 999),
+    "lockout_threshold": (1, 999),
+    "lockout_duration": (0, 99999),
+}
+
+BASELINE_BOOLEAN_SETTINGS = {"password_complexity"}
+
+
+def validate_baseline(baseline):
+    """Validate the structure, types, and supported ranges of a baseline."""
+
+    if not isinstance(baseline, dict):
+        raise ValueError("Baseline-filen måste innehålla ett JSON-objekt.")
+
+    required_settings = set(BASELINE_RANGES) | BASELINE_BOOLEAN_SETTINGS
+    missing_settings = sorted(required_settings - baseline.keys())
+    if missing_settings:
+        raise ValueError(
+            "Baseline saknar obligatoriska inställningar: "
+            + ", ".join(missing_settings)
+        )
+
+    unknown_settings = sorted(baseline.keys() - required_settings)
+    if unknown_settings:
+        raise ValueError(
+            "Baseline innehåller okända inställningar: "
+            + ", ".join(unknown_settings)
+        )
+
+    for name in sorted(BASELINE_BOOLEAN_SETTINGS):
+        if type(baseline[name]) is not bool:
+            raise ValueError(
+                f"Baseline-inställningen '{name}' måste vara true eller false."
+            )
+
+    for name, (minimum, maximum) in BASELINE_RANGES.items():
+        value = baseline[name]
+        if type(value) is not int:
+            raise ValueError(
+                f"Baseline-inställningen '{name}' måste vara ett heltal."
+            )
+        if not minimum <= value <= maximum:
+            raise ValueError(
+                f"Baseline-inställningen '{name}' måste vara mellan "
+                f"{minimum} och {maximum}."
+            )
+
 
 def validate_policy(settings, baseline):
     """
@@ -18,6 +68,7 @@ def validate_policy(settings, baseline):
     Returnerar en lista med kontrollresultat.
     """
 
+    validate_baseline(baseline)
     results = []  # Här samlas ett resultat per kontroll (sex stycken)
 
     def add_result(name, actual, expected, passed):

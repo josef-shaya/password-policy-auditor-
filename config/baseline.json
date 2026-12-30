@@ -4,5 +4,5 @@
     "password_history": 5,
     "maximum_password_age": 90,
     "lockout_threshold": 5,
-    "lockout_duration": 15 
+    "lockout_duration": 15
 }
