@@ -6,6 +6,14 @@ Filen ansvarar endast för presentationen av resultatet.
 """
 
 
+def _print_result(result):
+    """Print one check, using descriptive values when the check supplies them."""
+
+    print(f"[{result['status']}] {result['name']}")
+    print(f"  Actual:   {result.get('actual_display', result['actual'])}")
+    print(f"  Expected: {result.get('expected_display', result['expected'])}\n")
+
+
 def print_report(results, quiet=False):
     """
     Skriver ut resultatet från lösenordspolicykontrollen.
@@ -34,9 +42,7 @@ def print_report(results, quiet=False):
     if quiet:
         for result in results:
             if result["status"] == "FAIL":
-                print(f"[FAIL] {result['name']}")
-                print(f"  Actual:   {result['actual']}")
-                print(f"  Expected: {result['expected']}\n")
+                _print_result(result)
 
         return
 
@@ -44,11 +50,7 @@ def print_report(results, quiet=False):
     print("\n=== Password Policy Audit ===\n")
 
     for result in results:
-        status = result["status"]
-
-        print(f"[{status}] {result['name']}")
-        print(f"  Actual:   {result['actual']}")
-        print(f"  Expected: {result['expected']}\n")
+        _print_result(result)
 
     print("-----------------------------")
     print(f"Passed: {passed}")

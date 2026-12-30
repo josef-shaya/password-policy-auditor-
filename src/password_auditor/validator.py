@@ -71,19 +71,27 @@ def validate_policy(settings, baseline):
     validate_baseline(baseline)
     results = []  # Här samlas ett resultat per kontroll (sex stycken)
 
-    def add_result(name, actual, expected, passed):
+    def add_result(
+        name, actual, expected, passed, *,
+        actual_display=None, expected_display=None,
+    ):
         """Hjälpfunktion som lägger till ett resultat i listan.
 
         Den ligger inuti validate_policy, så den kan använda "results" direkt.
         Det sparar att skriva samma sex rader sex gånger.
         """
-        results.append({
+        result = {
             "name": name,          # Kontrollens namn, visas i rapporten
             "actual": actual,      # Värdet datorn har
             "expected": expected,  # Värdet baseline kräver
             # Ett uttryck på en rad: "PASS" om passed är True, annars "FAIL".
             "status": "PASS" if passed else "FAIL"
-        })
+        }
+        if actual_display is not None:
+            result["actual_display"] = actual_display
+        if expected_display is not None:
+            result["expected_display"] = expected_display
+        results.append(result)
 
     # Alla jämförelser ligger i ett try-block, så att fel (t.ex. en saknad
     # inställning) fångas längst ner och blir ett tydligt felmeddelande.
@@ -146,15 +154,16 @@ def validate_policy(settings, baseline):
         # ------------------------------------------------------------
         # 5. Kontolåsning: antal felaktiga försök innan kontot låses
         # ------------------------------------------------------------
-        actual = int(settings["LockoutBadCount"])
+        lockout_threshold = int(settings["LockoutBadCount"])
+        lockout_enabled = lockout_threshold > 0
         expected = baseline["lockout_threshold"]
         add_result(
             "Lockout threshold",
-            actual,
+            lockout_threshold,
             expected,
             # Färre tillåtna försök är striktare, så högst baseline.
             # 0 betyder "ingen låsning alls" och ska inte räknas som godkänt.
-            actual > 0 and actual <= expected
+            lockout_enabled and lockout_threshold <= expected
         )
 
         # ------------------------------------------------------------
@@ -162,11 +171,28 @@ def validate_policy(settings, baseline):
         # ------------------------------------------------------------
         actual = int(settings["LockoutDuration"])
         expected = baseline["lockout_duration"]
+        manual_unlock = "0 (administrator must unlock the account manually)"
+
+        actual_display = None
+        if lockout_threshold == 0:
+            actual_display = "Account lockout disabled (threshold 0)"
+        elif lockout_enabled and actual == 0:
+            actual_display = manual_unlock
+
+        # A zero baseline requires manual unlock. Positive values set a minimum
+        # for the configured automatic lockout duration.
+        if expected == 0:
+            passed = lockout_enabled and actual == 0
+        else:
+            passed = lockout_enabled and actual >= expected
+
         add_result(
             "Lockout duration",
             actual,
             expected,
-            actual >= expected   # Längre låsning är striktare, så minst baseline
+            passed,
+            actual_display=actual_display,
+            expected_display=manual_unlock if expected == 0 else None,
         )
 
     except KeyError as error:

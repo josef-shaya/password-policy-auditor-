@@ -106,6 +106,16 @@ låsningstid 0–99999 minuter (0 innebär manuell upplåsning av administratör
 `false`. En felaktig baseline avbryter körningen med ett tydligt felmeddelande
 innan Windows-policy läses.
 
+### Account lockout duration
+
+- A baseline `lockout_duration` of `0` requires an enabled lockout threshold
+  and manual unlock by an administrator. A timed unlock fails this check.
+- A positive baseline requires an enabled lockout threshold and an automatic
+  lockout duration of at least that many minutes. Manual unlock is shown in
+  the report and fails the timed requirement.
+- If the Windows lockout threshold is `0`, account lockout is disabled and
+  the duration check fails regardless of the configured duration.
+
 ## Projektstruktur
 
 ```text
