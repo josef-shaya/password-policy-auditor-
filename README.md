@@ -14,6 +14,7 @@ Programmet är endast avsett för läsning och rapportering. Det ändrar inte Wi
 - Kontrollerar sex lösenordspolicyinställningar.
 - Jämför inställningarna med `config/baseline.json`.
 - Visar en rapport med PASS och FAIL.
+- Stödjer ett tyst läge (`--quiet`) som endast visar kontroller med FAIL.
 - Kontrollerar Windows-miljö och administratörsbehörighet.
 - Hanterar felaktig konfiguration med tydliga felmeddelanden.
 - Stödjer `--help` och `--version`.
@@ -50,24 +51,35 @@ Sätt projektets källkod på Python-sökvägen:
 $env:PYTHONPATH = "$PWD\src"
 ```
 
-Starta granskningen:
+### Starta granskningen
+
+Visar samtliga kontroller med PASS och FAIL:
 
 ```powershell
 python -m password_auditor.main
 ```
 
-Visa hjälp:
+### Tyst läge (--quiet)
+
+Visar endast kontroller som fått FAIL. Godkända kontroller och sammanfattningen visas inte. Om inga fel hittas visas ingenting.
+
+```powershell
+python -m password_auditor.main --quiet
+```
+
+### Visa hjälp
 
 ```powershell
 python -m password_auditor.main --help
 ```
 
-Visa version:
+### Visa version
 
 ```powershell
 python -m password_auditor.main --version
 ```
-Granska mot en egen baseline-fil:
+
+### Granska mot en egen baseline-fil
 
 ```powershell
 python -m password_auditor.main --baseline min-baseline.json
@@ -94,7 +106,7 @@ password-policy-auditor/
 │   └── baseline.json
 ├── docs/
 │   ├── flowchart.md
-|   ├── password-policy-audit.png
+│   └── password-policy-audit.png
 ├── src/
 │   └── password_auditor/
 │       ├── main.py
@@ -109,7 +121,6 @@ password-policy-auditor/
 ├── README.md
 ├── pytest.ini
 └── requirements.txt
-
 ```
 
 ## Tester
@@ -129,6 +140,7 @@ Tester kontrollerar både godkända och underkända lösenordspolicyer.
 | `--help` | Visar användningsinformation |
 | `--version` | Visar programmets version |
 | `--baseline FIL` | Sökväg till en annan baseline-fil (standard: `config/baseline.json`) |
+| `--quiet` | Visar endast kontroller som fått FAIL |
 
 ## Flödesschema
 
