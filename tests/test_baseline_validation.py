@@ -90,3 +90,19 @@ def test_invalid_baseline_exits_without_traceback(tmp_path, monkeypatch, capsys)
     assert exit_code == auditor_main.EXIT_CONFIG
     assert "password_history" in captured.err
     assert "Traceback" not in captured.err
+
+
+
+@pytest.mark.parametrize("value", ["true", "false"])
+def test_rejects_string_boolean_values(value):
+    baseline = {**VALID_BASELINE, "password_complexity": value}
+
+    with pytest.raises(ValueError, match="true eller false"):
+        validate_baseline(baseline)
+
+
+@pytest.mark.parametrize("value", [True, False])
+def test_accepts_boolean_values(value):
+    baseline = {**VALID_BASELINE, "password_complexity": value}
+
+    validate_baseline(baseline)
