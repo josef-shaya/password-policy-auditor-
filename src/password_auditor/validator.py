@@ -16,7 +16,7 @@ BASELINE_RANGES = {
     "password_history": (0, 24),
     "maximum_password_age": (1, 999),
     "lockout_threshold": (1, 999),
-    "lockout_duration": (1, 99999),
+    "lockout_duration": (0, 99999),
 }
 
 BASELINE_BOOLEAN_SETTINGS = {"password_complexity"}

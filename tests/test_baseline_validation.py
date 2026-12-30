@@ -24,6 +24,14 @@ def test_loads_valid_baseline(tmp_path):
     assert load_baseline(baseline_path) == VALID_BASELINE
 
 
+def test_accepts_zero_lockout_duration(tmp_path):
+    baseline_path = tmp_path / "baseline.json"
+    baseline = {**VALID_BASELINE, "lockout_duration": 0}
+    baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
+
+    assert load_baseline(baseline_path)["lockout_duration"] == 0
+
+
 def test_default_baseline_contains_all_valid_settings():
     baseline = load_baseline("config/baseline.json")
 
@@ -42,7 +50,7 @@ def test_default_baseline_contains_all_valid_settings():
         ({**VALID_BASELINE, "password_history": 25}, "mellan 0 och 24"),
         ({**VALID_BASELINE, "maximum_password_age": 0}, "mellan 1 och 999"),
         ({**VALID_BASELINE, "lockout_threshold": 1000}, "mellan 1 och 999"),
-        ({**VALID_BASELINE, "lockout_duration": 100000}, "mellan 1 och 99999"),
+        ({**VALID_BASELINE, "lockout_duration": 100000}, "mellan 0 och 99999"),
     ],
 )
 def test_rejects_invalid_baseline_values(baseline, error):

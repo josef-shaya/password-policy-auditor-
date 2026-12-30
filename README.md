@@ -101,7 +101,8 @@ Följande områden kontrolleras:
 Baseline-filen måste innehålla exakt dessa sex inställningar. Numeriska värden
 valideras mot Windows-policyernas stödda intervall: lösenordslängd 1–128,
 historik 0–24, maximal lösenordsålder 1–999 dagar, låsningströskel 1–999 och
-låsningstid 1–99999 minuter. `password_complexity` måste vara `true` eller
+låsningstid 0–99999 minuter (0 innebär manuell upplåsning av administratör).
+`password_complexity` måste vara `true` eller
 `false`. En felaktig baseline avbryter körningen med ett tydligt felmeddelande
 innan Windows-policy läses.
 
