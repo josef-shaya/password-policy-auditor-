@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 
 from password_auditor.policy_reader import read_windows_policy
-from password_auditor.validator import validate_policy
+from password_auditor.validator import validate_baseline, validate_policy
 from password_auditor.reporter import print_report
 
 
@@ -46,8 +46,7 @@ def load_baseline(path):
             f"Kunde inte läsa baseline-filen {path}: {error}"
         ) from error
 
-    if not isinstance(baseline, dict):
-        raise ValueError("Baseline-filen måste innehålla ett JSON-objekt.")
+    validate_baseline(baseline)
 
     return baseline
 
